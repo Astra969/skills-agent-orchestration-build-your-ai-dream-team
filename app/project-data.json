@@ -1,0 +1,52 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding Guide",
+      "owner": "Mona",
+      "status": "Active",
+      "recentActivity": "Merged PR #42 adding the onboarding checklist (2 days ago)",
+      "priority": "High",
+      "summary": "A step-by-step guide that helps new contributors set up their environment and land a first pull request."
+    },
+    {
+      "name": "Docs Site Redesign",
+      "owner": "Priya Natarajan",
+      "status": "On Track",
+      "recentActivity": "Shipped the new navigation sidebar to the preview site (yesterday)",
+      "priority": "Medium",
+      "summary": "Refreshes the documentation site with clearer navigation, better search, and a mobile-friendly layout."
+    },
+    {
+      "name": "CI Pipeline Speedup",
+      "owner": "Diego Alvarez",
+      "status": "At Risk",
+      "recentActivity": "Test suite flaked 3 times on main; investigation opened in issue #118 (4 hours ago)",
+      "priority": "Critical",
+      "summary": "Cuts pull request check times in half by caching dependencies and running test shards in parallel."
+    },
+    {
+      "name": "Plugin API v2",
+      "owner": "Sam Okafor",
+      "status": "Blocked",
+      "recentActivity": "Waiting on security review of the new auth hook before merging PR #97 (5 days ago)",
+      "priority": "High",
+      "summary": "A stable, versioned API so community plugins keep working across releases."
+    },
+    {
+      "name": "Localization Toolkit",
+      "owner": "Lin Wei",
+      "status": "Paused",
+      "recentActivity": "Paused until the docs redesign lands; translation glossary drafted (2 weeks ago)",
+      "priority": "Low",
+      "summary": "Tooling and guidelines that make it easy for contributors to translate the project into new languages."
+    },
+    {
+      "name": "Accessibility Audit",
+      "owner": "Aisha Rahman",
+      "status": "Completed",
+      "recentActivity": "Closed the final WCAG 2.2 issue and published the audit report (1 week ago)",
+      "priority": "Medium",
+      "summary": "A full review of the web app against WCAG 2.2 with fixes for keyboard navigation and screen reader labels."
+    }
+  ]
+}

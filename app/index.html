@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <h1>Project Pulse</h1>
+      <p class="dashboard-subtitle">A quick look at what Mona's team is working on: who owns each project, how it is going, and what happened recently.</p>
+    </header>
+    <p id="dashboard-message" class="dashboard-message" role="status" aria-live="polite">Loading projects…</p>
+    <section id="project-grid" class="project-grid" aria-label="Projects"></section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var REQUIRED_FIELDS = ["name", "owner", "status", "recentActivity", "priority"];
+      var messageElement = document.getElementById("dashboard-message");
+      var gridElement = document.getElementById("project-grid");
+
+      function slug(value) {
+        return String(value)
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
+      function isNonEmptyString(value) {
+        return typeof value === "string" && value.trim().length > 0;
+      }
+
+      function validateProjects(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("project-data.json must be a JSON object with a \"projects\" array.");
+        }
+        if (!Array.isArray(data.projects)) {
+          throw new Error("\"projects\" must be an array.");
+        }
+        data.projects.forEach(function (project, index) {
+          if (!project || typeof project !== "object" || Array.isArray(project)) {
+            throw new Error("Project at index " + index + " must be an object.");
+          }
+          REQUIRED_FIELDS.forEach(function (field) {
+            if (!isNonEmptyString(project[field])) {
+              throw new Error(
+                "Project at index " + index + " is missing a non-empty \"" + field + "\" field."
+              );
+            }
+          });
+        });
+        return data.projects;
+      }
+
+      function createElement(tagName, className, text) {
+        var element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      function createMetaItem(label, valueNode) {
+        var item = createElement("div", "project-card__meta-item");
+        var term = createElement("dt", null, label);
+        var description = createElement("dd");
+        if (typeof valueNode === "string") {
+          description.textContent = valueNode;
+        } else {
+          description.appendChild(valueNode);
+        }
+        item.appendChild(term);
+        item.appendChild(description);
+        return item;
+      }
+
+      function createProjectCard(project) {
+        var card = createElement("article", "project-card");
+        card.setAttribute("aria-label", project.name + " project card");
+
+        var header = createElement("div", "project-card__header");
+        header.appendChild(createElement("h2", "project-card__title", project.name));
+        header.appendChild(
+          createElement(
+            "span",
+            "priority-badge priority-badge--" + slug(project.priority),
+            project.priority + " priority"
+          )
+        );
+        card.appendChild(header);
+
+        if (isNonEmptyString(project.summary)) {
+          card.appendChild(createElement("p", "project-card__summary", project.summary));
+        }
+
+        var meta = createElement("dl", "project-card__meta");
+        meta.appendChild(createMetaItem("Owner", project.owner));
+
+        var statusBadge = createElement(
+          "span",
+          "status-badge status-badge--" + slug(project.status),
+          project.status
+        );
+        meta.appendChild(createMetaItem("Status", statusBadge));
+        meta.appendChild(createMetaItem("Recent activity", project.recentActivity));
+        card.appendChild(meta);
+
+        return card;
+      }
+
+      function showMessage(text, isError) {
+        messageElement.textContent = text;
+        messageElement.hidden = false;
+        if (isError) {
+          messageElement.classList.add("dashboard-message--error");
+          messageElement.setAttribute("role", "alert");
+        } else {
+          messageElement.classList.remove("dashboard-message--error");
+          messageElement.setAttribute("role", "status");
+        }
+      }
+
+      function renderProjects(projects) {
+        gridElement.textContent = "";
+        if (projects.length === 0) {
+          showMessage("No projects to show yet.", false);
+          return;
+        }
+        var fragment = document.createDocumentFragment();
+        projects.forEach(function (project) {
+          fragment.appendChild(createProjectCard(project));
+        });
+        gridElement.appendChild(fragment);
+        messageElement.hidden = true;
+      }
+
+      function loadProjects() {
+        return fetch("project-data.json", { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error(
+                "Request for project-data.json failed with status " + response.status + "."
+              );
+            }
+            return response.json().catch(function () {
+              throw new Error("project-data.json is not valid JSON.");
+            });
+          })
+          .then(validateProjects)
+          .then(renderProjects)
+          .catch(function (error) {
+            var reason = error && error.message ? error.message : String(error);
+            showMessage("Could not load projects: " + reason, true);
+          });
+      }
+
+      loadProjects();
+    })();
+  </script>
+</body>
+</html>
